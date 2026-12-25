@@ -1,0 +1,8 @@
+models/*.gguf
+models/download.*
+node_modules/
+npm-install.log
+__pycache__/
+*.pyc
+.venv/
+.env

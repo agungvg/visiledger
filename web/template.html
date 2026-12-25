@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisiLedger — receipts &amp; charts, verified on-device</title>
+<meta name="description" content="Photo a receipt or chart. QVAC VisionPsy2-850M reads it on your device; deterministic checks verify the arithmetic before anything is booked.">
+<style>
+:root{--paper:#faf7ee;--ink:#10201f;--teal:#0e746e;--amber:#d97706;--line:#ddd5c2;--red:#b42318;--mut:#6b6455}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 -apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:20px 18px 64px}
+header{display:flex;gap:16px;align-items:center;border-bottom:3px solid var(--ink);padding:18px 0}
+header img{width:64px;height:64px;border-radius:14px}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(30px,7vw,46px);margin:0;line-height:1.05}
+.sub{color:var(--mut);margin:4px 0 0}
+.lede{font-size:19px;margin:26px 0 6px}
+.lede b{color:var(--teal)}
+.rule{border:0;border-top:1px solid var(--line);margin:28px 0}
+h2{font-family:Georgia,serif;font-size:26px;margin:0 0 10px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:inherit;cursor:pointer;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600}
+button.on{background:var(--ink);color:var(--paper)}
+button:active{transform:translateY(1px)}
+.stage{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:640px){.stage{grid-template-columns:1fr}}
+figure{margin:0}figure img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+figcaption{color:var(--mut);font-size:13px;margin-top:6px}
+pre{background:#10201f;color:#e8f3f1;border-radius:10px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.5;margin:0;max-height:420px}
+.stamp{display:inline-block;border:3px solid currentColor;border-radius:8px;padding:4px 14px;font-weight:800;letter-spacing:.12em;transform:rotate(-2deg);font-size:20px}
+.ACCEPT{color:var(--teal)}.REVIEW{color:var(--amber)}.REJECT{color:var(--red)}
+.checks{margin:12px 0;padding:0;list-style:none}
+.checks li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:14.5px}
+.ok{color:var(--teal);font-weight:700}.bad{color:var(--red);font-weight:700}
+.note{background:#fff;border-left:4px solid var(--amber);padding:12px 14px;font-size:14.5px}
+label{font-weight:600;display:block;margin:14px 0 6px}
+input[type=number]{font:inherit;padding:9px 12px;border:2px solid var(--ink);border-radius:8px;width:180px;background:#fff}
+input[type=file]{font:inherit}
+ol li{margin:8px 0}code{background:#efe9d8;padding:1px 6px;border-radius:5px;font-size:14px}
+footer{color:var(--mut);font-size:13.5px;border-top:1px solid var(--line);padding-top:16px;margin-top:36px}
+a{color:var(--teal)}
+</style></head><body><div class="wrap">
+<header><img src="__LOGO__" alt="VisiLedger logo">
+<div><h1>VisiLedger</h1><p class="sub">Receipts &amp; charts, verified on-device · QVAC VisionPsy2-850M</p></div></header>
+
+<p class="lede">A shop owner photographs a receipt. <b>VisionPsy2 reads it on the device</b> — no cloud, no upload of financial photos. Then deterministic code checks the arithmetic. If the numbers don't add up, <b>nothing is booked</b> until a human confirms.</p>
+<p>Built for the VisionPsy Hackathon (Track 01 · Everyday apps). Small shops and freelancers in Indonesia book dozens of paper receipts a week; one misread digit quietly corrupts the books. The model reads, the verifier guards.</p>
+
+<hr class="rule">
+<h2>Try the verifier</h2>
+<p>Pick a case. The extraction shown is a <b>sample in the exact JSON shape the model is prompted to return</b> (live model runs locally via the CLI/MCP — see below; this page never pretends a browser run happened). The verification underneath runs for real, in your browser, right now.</p>
+<div class="tabs" id="tabs"></div>
+<div class="stage">
+<figure><img id="shot" alt="example document"><figcaption id="cap"></figcaption></figure>
+<div><pre id="json"></pre></div>
+</div>
+<p style="margin:18px 0 4px"><span class="stamp" id="stamp">—</span></p>
+<ul class="checks" id="checks"></ul>
+<div id="editbox">
+<label for="total">Break it yourself — change the extracted total:</label>
+<input type="number" id="total" step="any"> <button id="recheck">Re-verify</button>
+<p class="note" id="editnote">Watch the verdict flip when the total stops matching subtotal + tax. That is the guardrail that catches a misread digit.</p>
+</div>
+
+<hr class="rule">
+<h2>Your own photo</h2>
+<p>Preview an image and copy the exact prompt VisiLedger sends to VisionPsy2 (image first, thinking off, greedy decoding — Tether's evaluation settings).</p>
+<input type="file" accept="image/*" id="file">
+<figure style="margin-top:12px"><img id="preview" alt="" style="display:none"></figure>
+<label>Prompt sent to the model</label>
+<pre id="prompt"></pre>
+<p><button id="copy">Copy prompt</button></p>
+
+<hr class="rule">
+<h2>Run the real model</h2>
+<ol>
+<li><code>bash scripts/download-model.sh</code> — VisionPsy2-850M GGUF q4 + mmproj (~578 MB, Apache-2.0, public on Hugging Face)</li>
+<li><code>npm i @qvac/sdk@0.24.0 bare-runtime-linux-x64</code> — Tether's on-device QVAC SDK</li>
+<li><code>PYTHONPATH=src python3 -m visiledger.cli examples/receipt-clear.png --csv</code></li>
+<li>Or plug the MCP server into your agent: <code>PYTHONPATH=src python3 -m visiledger.mcp_server</code> (tools: analyse_receipt, analyse_chart, analyse_label, ask_screen)</li>
+</ol>
+<p>Verdicts: <b class="ACCEPT">ACCEPT</b> books to CSV · <b class="REVIEW">REVIEW</b> needs a human confirm flag · <b class="REJECT">REJECT</b> means re-photograph, never book.</p>
+
+<footer>VisiLedger · MIT · Model: <a href="https://huggingface.co/qvac/VisionPsy2-850M-GGUF">qvac/VisionPsy2-850M-GGUF</a> (Apache-2.0) via <a href="https://github.com/tetherto/qvac">QVAC SDK</a> · Example documents are synthetic and fictional. No image leaves the device in the CLI/MCP flow.</footer>
+</div>
+<script>
+const CASES={
+ clear:{label:"Clear receipt",img:"__IMG_CLEAR__",cap:"Synthetic receipt — arithmetic consistent.",
+  data:{merchant:"KOPI SENJA",date:"2026-12-20",currency:"IDR",items:[{name:"Kopi Susu",qty:2,unit_price:19000,amount:38000},{name:"Roti Bakar",qty:1,unit_price:25000,amount:25000},{name:"Air Mineral",qty:1,unit_price:12000,amount:12000}],subtotal:75000,tax:8250,discount:null,total:83250,payment_method:"QRIS",uncertain_fields:[]}},
+ tricky:{label:"Tricky: faded + wrong printed total",img:"__IMG_TRICKY__",cap:"Faded, rotated — and the printed total (85200) does not equal subtotal+tax (82500). The agent must flag, not book.",
+  data:{merchant:"WARUNG BU TINI",date:"2026-12-21",currency:"IDR",items:[{name:"Nasi Ayam",qty:1,unit_price:45000,amount:45000},{name:"Es Teh Manis",qty:1,unit_price:30000,amount:30000}],subtotal:75000,tax:7500,discount:null,total:85200,payment_method:"Tunai",uncertain_fields:[]}},
+ chart:{label:"Chart",img:"__IMG_CHART__",cap:"Bar chart read into series values.",
+  data:{title:"Cups Sold per Month — Kopi Senja 2026",x_axis:"month",y_axis:"cups",series:[{label:"Jan",value:320},{label:"Feb",value:410},{label:"Mar",value:385},{label:"Apr",value:520},{label:"May",value:610},{label:"Jun",value:575}],trend:"Sales rose overall, peaking in May.",uncertain_fields:[]}},
+ label:{label:"Expiry label",img:"__IMG_LABEL__",cap:"Product label — expiry checked against today.",
+  data:{product:"SUSU SEGAR SENJA Fresh Milk",brand:"Senja",expiry_date:"2027-01-05",net_weight:"1000 ml",warnings:["contains lactose","keep refrigerated at 4°C"],uncertain_fields:[]}}
+};
+const close=(a,b)=>Math.abs(a-b)<=Math.max(0.02,0.005*Math.max(Math.abs(a),Math.abs(b)));
+function verify(kind,d){
+ const checks=[],flags=[];
+ if(kind==="clear"||kind==="tricky"){
+  let sum=0;
+  for(const it of d.items||[]){const ok=close(it.qty*it.unit_price,it.amount);checks.push([ok,`line ${it.name}: ${it.qty} × ${it.unit_price} = ${it.qty*it.unit_price} vs ${it.amount}`]);if(!ok)flags.push("line math mismatch: "+it.name);sum+=it.amount;}
+  if(d.subtotal!=null){const ok=close(sum,d.subtotal);checks.push([ok,`sum(items)=${sum} vs subtotal=${d.subtotal}`]);if(!ok)flags.push("items do not add up to subtotal");}
+  if(d.subtotal!=null&&d.total!=null){const exp=d.subtotal+(d.tax||0)-(d.discount||0);const ok=close(exp,d.total);checks.push([ok,`subtotal+tax−discount=${exp} vs total=${d.total}`]);if(!ok)flags.push("subtotal+tax−discount ≠ total (possible misread digit)");}
+  if(d.total==null)flags.push("total missing/unreadable");
+ }else if(kind==="chart"){
+  const ok=(d.series||[]).length>0;checks.push([ok,`${(d.series||[]).length} data points read`]);
+  if(!ok)flags.push("no data series read");
+ }else{
+  const days=Math.round((new Date(d.expiry_date)-new Date())/864e5);
+  checks.push([days>=0,`expires ${d.expiry_date} (${days} days from today)`]);
+  if(days<0)flags.push("EXPIRED");else if(days<=30)flags.push(`expires within ${days} days`);
+ }
+ for(const f of d.uncertain_fields||[])flags.push("model uncertain: "+f);
+ const hard=checks.filter(c=>!c[0]).length;
+ const verdict=(d.total===null&&(kind==="clear"||kind==="tricky"))||hard>=2?"REJECT":flags.length?"REVIEW":"ACCEPT";
+ return{checks,flags,verdict};
+}
+let cur="clear";
+const $=id=>document.getElementById(id);
+function render(){
+ const c=CASES[cur];
+ document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.k===cur));
+ $("shot").src=c.img;$("cap").textContent=c.cap;
+ $("json").textContent=JSON.stringify(c.data,null,2);
+ const v=verify(cur,c.data);
+ const s=$("stamp");s.textContent=v.verdict;s.className="stamp "+v.verdict;
+ $("checks").innerHTML=v.checks.map(([ok,t])=>`<li><span class="${ok?"ok":"bad"}">${ok?"✓":"✗"}</span> ${t}</li>`).join("")
+   +v.flags.map(f=>`<li><span class="bad">⚠</span> ${f}</li>`).join("");
+ $("editbox").style.display=(cur==="clear"||cur==="tricky")?"block":"none";
+ if(c.data.total!=null)$("total").value=c.data.total;
+}
+for(const[k,c]of Object.entries(CASES)){
+ const b=document.createElement("button");b.textContent=c.label;b.dataset.k=k;
+ b.onclick=()=>{cur=k;render()};$("tabs").appendChild(b);
+}
+$("recheck").onclick=()=>{CASES[cur].data.total=parseFloat($("total").value);render();
+ $("editnote").textContent="Verdict above recomputed live from your edited total. In the CLI, a REVIEW row is withheld from the ledger CSV until a human passes --confirm.";};
+$("file").onchange=e=>{const f=e.target.files[0];if(!f)return;
+ const img=$("preview");img.src=URL.createObjectURL(f);img.style.display="block";};
+$("prompt").textContent=`Extract this receipt/invoice into JSON with exactly this shape:
+{merchant, date (YYYY-MM-DD), currency, items[{name,qty,unit_price,amount}],
+ subtotal, tax, discount, total, payment_method, uncertain_fields[]}
+Read ONLY what is visible in the image. Never invent a value.
+If a field is blurry, cut off, or ambiguous, set it to null and list it
+in uncertain_fields. Numbers plain, no separators or currency symbols.
+Reply with a single JSON object and nothing else.`;
+$("copy").onclick=()=>navigator.clipboard&&navigator.clipboard.writeText($("prompt").textContent);
+render();
+</script></body></html>
