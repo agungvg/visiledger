@@ -1,0 +1,240 @@
+=== examples/receipt-clear.png receipt ===
+{
+  "kind": "receipt",
+  "image": "examples/receipt-clear.png",
+  "source": "live:qvac/VisionPsy2-850M-GGUF q4_k_m-imat via @qvac/sdk",
+  "seconds": 41.8,
+  "prompt": "Extract this receipt/invoice into JSON with exactly this shape:\n{\n \"merchant\": \"string or null\",\n \"date\": \"YYYY-MM-DD or null\",\n \"currency\": \"ISO code or null\",\n \"items\": [\n  {\n   \"name\": \"string\",\n   \"qty\": \"number\",\n   \"unit_price\": \"number\",\n   \"amount\": \"number\"\n  }\n ],\n \"subtotal\": \"number or null\",\n \"tax\": \"number or null\",\n \"discount\": \"number or null\",\n \"total\": \"number or null\",\n \"payment_method\": \"string or null\",\n \"uncertain_fields\": [\n  \"field names you could not read clearly\"\n ]\n}\nRead ONLY what is visible in the image. Never invent a value. If a field is blurry, cut off, or ambiguous, set it to null and list it in uncertain_fields. Numbers must be plain numbers without thousand separators or currency symbols. Reply with a single JSON object and nothing else — no markdown fences, no explanation.",
+  "raw_model_reply": "{\n \"merchant\": \"KOPI SENJA\",\n \"date\": \"2026-12-20\",\n \"currency\": \"IDR\",\n \"items\": [\n  {\n   \"name\": \"Kopi Susu\",\n   \"qty\": \"2\",\n   \"unit_price\": \"19000\",\n   \"amount\": \"38000\"\n  },\n  {\n   \"name\": \"Roti Bakar\",\n   \"qty\": \"1\",\n   \"unit_price\": \"25000\",\n   \"amount\": \"25000\"\n  },\n  {\n   \"name\": \"Air Mineral\",\n   \"qty\": \"1\",\n   \"unit_price\": \"12000\",\n   \"amount\": \"12000\"\n  }\n ],\n \"subtotal\": \"75000\",\n \"tax\": \"8250\",\n \"discount\": null,\n \"total\": \"83250\",\n \"payment_method\": \"QRIS\",\n \"uncertain_fields\": []\n}",
+  "data": {
+    "merchant": "KOPI SENJA",
+    "date": "2026-12-20",
+    "currency": "IDR",
+    "items": [
+      {
+        "name": "Kopi Susu",
+        "qty": "2",
+        "unit_price": "19000",
+        "amount": "38000"
+      },
+      {
+        "name": "Roti Bakar",
+        "qty": "1",
+        "unit_price": "25000",
+        "amount": "25000"
+      },
+      {
+        "name": "Air Mineral",
+        "qty": "1",
+        "unit_price": "12000",
+        "amount": "12000"
+      }
+    ],
+    "subtotal": "75000",
+    "tax": "8250",
+    "discount": null,
+    "total": "83250",
+    "payment_method": "QRIS",
+    "uncertain_fields": []
+  },
+  "verification": {
+    "verdict": "ACCEPT",
+    "checks": [
+      {
+        "check": "line:Kopi Susu",
+        "ok": true,
+        "detail": "2.0 x 19000.0 = 38000.00 vs amount 38000.0"
+      },
+      {
+        "check": "line:Roti Bakar",
+        "ok": true,
+        "detail": "1.0 x 25000.0 = 25000.00 vs amount 25000.0"
+      },
+      {
+        "check": "line:Air Mineral",
+        "ok": true,
+        "detail": "1.0 x 12000.0 = 12000.00 vs amount 12000.0"
+      },
+      {
+        "check": "items_sum_vs_subtotal",
+        "ok": true,
+        "detail": "sum(items)=75000.00 vs subtotal=75000.0"
+      },
+      {
+        "check": "subtotal_tax_discount_vs_total",
+        "ok": true,
+        "detail": "75000.0 + 8250.0 - 0 = 83250.00 vs total=83250.0"
+      },
+      {
+        "check": "date_parse",
+        "ok": true,
+        "detail": "2026-12-20"
+      }
+    ],
+    "flags": []
+  }
+}
+---stderr---
+=== examples/receipt-tricky.png receipt ===
+{
+  "kind": "receipt",
+  "image": "examples/receipt-tricky.png",
+  "source": "live:qvac/VisionPsy2-850M-GGUF q4_k_m-imat via @qvac/sdk",
+  "seconds": 35.4,
+  "prompt": "Extract this receipt/invoice into JSON with exactly this shape:\n{\n \"merchant\": \"string or null\",\n \"date\": \"YYYY-MM-DD or null\",\n \"currency\": \"ISO code or null\",\n \"items\": [\n  {\n   \"name\": \"string\",\n   \"qty\": \"number\",\n   \"unit_price\": \"number\",\n   \"amount\": \"number\"\n  }\n ],\n \"subtotal\": \"number or null\",\n \"tax\": \"number or null\",\n \"discount\": \"number or null\",\n \"total\": \"number or null\",\n \"payment_method\": \"string or null\",\n \"uncertain_fields\": [\n  \"field names you could not read clearly\"\n ]\n}\nRead ONLY what is visible in the image. Never invent a value. If a field is blurry, cut off, or ambiguous, set it to null and list it in uncertain_fields. Numbers must be plain numbers without thousand separators or currency symbols. Reply with a single JSON object and nothing else — no markdown fences, no explanation.",
+  "raw_model_reply": "{\n \"merchant\": \"WARUNG BU TINI\",\n \"date\": \"2026-12-21\",\n \"currency\": \"IDR\",\n \"items\": [\n  {\n   \"name\": \"Nasl Ayam\",\n   \"qty\": \"1\",\n   \"unit_price\": \"45000\",\n   \"amount\": \"45000\"\n  },\n  {\n   \"name\": \"Es Teh Manis\",\n   \"qty\": \"1\",\n   \"unit_price\": \"30000\",\n   \"amount\": \"30000\"\n  }\n ],\n \"subtotal\": \"75000\",\n \"tax\": \"10%\",\n \"discount\": \"0\",\n \"total\": \"85200\",\n \"payment_method\": \"Tunai\",\n \"uncertain_fields\": [\" unclear\"]\n}",
+  "data": {
+    "merchant": "WARUNG BU TINI",
+    "date": "2026-12-21",
+    "currency": "IDR",
+    "items": [
+      {
+        "name": "Nasl Ayam",
+        "qty": "1",
+        "unit_price": "45000",
+        "amount": "45000"
+      },
+      {
+        "name": "Es Teh Manis",
+        "qty": "1",
+        "unit_price": "30000",
+        "amount": "30000"
+      }
+    ],
+    "subtotal": "75000",
+    "tax": "10%",
+    "discount": "0",
+    "total": "85200",
+    "payment_method": "Tunai",
+    "uncertain_fields": [
+      " unclear"
+    ]
+  },
+  "verification": {
+    "verdict": "REVIEW",
+    "checks": [
+      {
+        "check": "line:Nasl Ayam",
+        "ok": true,
+        "detail": "1.0 x 45000.0 = 45000.00 vs amount 45000.0"
+      },
+      {
+        "check": "line:Es Teh Manis",
+        "ok": true,
+        "detail": "1.0 x 30000.0 = 30000.00 vs amount 30000.0"
+      },
+      {
+        "check": "items_sum_vs_subtotal",
+        "ok": true,
+        "detail": "sum(items)=75000.00 vs subtotal=75000.0"
+      },
+      {
+        "check": "subtotal_tax_discount_vs_total",
+        "ok": false,
+        "detail": "75000.0 + 10.0 - 0 = 75010.00 vs total=85200.0"
+      },
+      {
+        "check": "date_parse",
+        "ok": true,
+        "detail": "2026-12-21"
+      }
+    ],
+    "flags": [
+      "subtotal+tax-discount != total (possible misread digit)",
+      "model uncertain:  unclear"
+    ]
+  }
+}
+---stderr---
+=== examples/chart-cups.png chart ===
+{
+  "kind": "chart",
+  "image": "examples/chart-cups.png",
+  "source": "live:qvac/VisionPsy2-850M-GGUF q4_k_m-imat via @qvac/sdk",
+  "seconds": 42.3,
+  "prompt": "Read this chart into JSON with exactly this shape:\n{\n \"title\": \"string or null\",\n \"x_axis\": \"string or null\",\n \"y_axis\": \"string or null\",\n \"series\": [\n  {\n   \"label\": \"string\",\n   \"value\": \"number\"\n  }\n ],\n \"trend\": \"one sentence\",\n \"uncertain_fields\": [\n  \"labels/values you could not read clearly\"\n ]\n}\nRead ONLY what is visible in the image. Never invent a value. If a field is blurry, cut off, or ambiguous, set it to null and list it in uncertain_fields. Numbers must be plain numbers without thousand separators or currency symbols. Reply with a single JSON object and nothing else — no markdown fences, no explanation.",
+  "raw_model_reply": "{\n \"title\": \"Cups Sold per Month — Kopi Senja 2026\",\n \"x_axis\": \"Jan, Feb, Mar, Apr, May, Jun\",\n \"y_axis\": \"cups\",\n \"series\": [\n  {\n   \"label\": \"Jan\",\n   \"value\": \"320\"\n  },\n  {\n   \"label\": \"Feb\",\n   \"value\": \"410\"\n  },\n  {\n   \"label\": \"Mar\",\n   \"value\": \"385\"\n  },\n  {\n   \"label\": \"Apr\",\n   \"value\": \"520\"\n  },\n  {\n   \"label\": \"May\",\n   \"value\": \"610\"\n  },\n  {\n   \"label\": \"Jun\",\n   \"value\": \"575\"\n  }\n ],\n \"trend\": \"increasing trend\",\n \"uncertain_fields\": []\n}",
+  "data": {
+    "title": "Cups Sold per Month — Kopi Senja 2026",
+    "x_axis": "Jan, Feb, Mar, Apr, May, Jun",
+    "y_axis": "cups",
+    "series": [
+      {
+        "label": "Jan",
+        "value": "320"
+      },
+      {
+        "label": "Feb",
+        "value": "410"
+      },
+      {
+        "label": "Mar",
+        "value": "385"
+      },
+      {
+        "label": "Apr",
+        "value": "520"
+      },
+      {
+        "label": "May",
+        "value": "610"
+      },
+      {
+        "label": "Jun",
+        "value": "575"
+      }
+    ],
+    "trend": "increasing trend",
+    "uncertain_fields": []
+  },
+  "verification": {
+    "verdict": "ACCEPT",
+    "checks": [
+      {
+        "check": "series_count",
+        "ok": true,
+        "detail": "6"
+      }
+    ],
+    "flags": []
+  }
+}
+---stderr---
+=== examples/label-milk.png label ===
+{
+  "kind": "label",
+  "image": "examples/label-milk.png",
+  "source": "live:qvac/VisionPsy2-850M-GGUF q4_k_m-imat via @qvac/sdk",
+  "seconds": 27.3,
+  "prompt": "Read this product label into JSON with exactly this shape:\n{\n \"product\": \"string or null\",\n \"brand\": \"string or null\",\n \"expiry_date\": \"YYYY-MM-DD or null\",\n \"net_weight\": \"string or null\",\n \"warnings\": [\n  \"string\"\n ],\n \"uncertain_fields\": [\n  \"field names you could not read clearly\"\n ]\n}\nRead ONLY what is visible in the image. Never invent a value. If a field is blurry, cut off, or ambiguous, set it to null and list it in uncertain_fields. Numbers must be plain numbers without thousand separators or currency symbols. Reply with a single JSON object and nothing else — no markdown fences, no explanation.",
+  "raw_model_reply": "{\n \"product\": \"SUSU SEGAR SENJA\",\n \"brand\": \"null\",\n \"expiry_date\": \"2027-01-05\",\n \"net_weight\": \"1000 ml\",\n \"warnings\": [\n  \"contains lactose\"\n ],\n \"uncertain_fields\": [\n  \"brand\",\n  \"unclear field\"\n ]\n}",
+  "data": {
+    "product": "SUSU SEGAR SENJA",
+    "brand": "null",
+    "expiry_date": "2027-01-05",
+    "net_weight": "1000 ml",
+    "warnings": [
+      "contains lactose"
+    ],
+    "uncertain_fields": [
+      "brand",
+      "unclear field"
+    ]
+  },
+  "verification": {
+    "verdict": "REVIEW",
+    "checks": [
+      {
+        "check": "expiry",
+        "ok": true,
+        "detail": "expires 2027-01-05 (11 days)"
+      }
+    ],
+    "flags": [
+      "model uncertain: brand",
+      "model uncertain: unclear field",
+      "expires within 11 days"
+    ]
+  }
+}
+---stderr---

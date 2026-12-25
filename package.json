@@ -1,1 +1,1 @@
-{"name":"visiledger","version":"0.1.0","type":"module","private":true,"description":"VisiLedger - on-device receipt and chart verifier powered by QVAC VisionPsy2-850M","scripts":{"vision":"node scripts/visionpsy.mjs"}}
+{"name":"visiledger","version":"0.1.0","type":"module","private":true,"description":"VisiLedger - on-device receipt and chart verifier powered by QVAC VisionPsy2-850M","scripts":{"vision":"node scripts/visionpsy.mjs"},"dependencies":{"@qvac/sdk":"^0.24.0","bare-runtime-linux-x64":"^1.40.2"}}

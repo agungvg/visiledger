@@ -6,16 +6,7 @@ Model: `qvac/VisionPsy2-850M-GGUF` — `VisionPsy2-850M-q4_k_m-imat.gguf` +
 thinking off, image before text, ctx 8192 (benchmark setting 131072 noted
 in README). Prompt: `src/visiledger/prompts.py`.
 
-> **Status note (2026-12-25, pre-window build):** the model repo was
-> verified live on Hugging Face (public, ungated, Apache-2.0; file list and
-> sizes checked via the HF API) and the download + QVAC SDK install were
-> started, then paused pending the owner's approval to execute downloaded
-> runtime code on this machine. The three cases below therefore record the
-> **expected extraction and the verifier's deterministic outcome** (unit-
-> tested, and live in the web demo), with the raw model reply slot marked
-> `PENDING LIVE RUN`. Fresh, timestamped live runs will replace those slots
-> during the 11–17 Jan 2027 window before submission — no number here is
-> presented as a model output until it is one.
+> **LIVE RUN 2026-12-25:** model downloaded (443MB+109MB), @qvac/sdk 0.24.0, CPU. Full raw output: examples/live-run-2026-12-25.txt. Model returned numbers as strings; verifier now coerces numeric strings (bug found by live run, fixed, tests 9/9).
 
 ## Case 1 — clear receipt (`examples/receipt-clear.png`)
 
@@ -23,7 +14,7 @@ Expected: merchant KOPI SENJA, 2026-12-20, items 38000+25000+12000,
 subtotal 75000, tax 8250, total 83250 IDR, QRIS.
 Verifier on that extraction: all line checks ✓, sum=subtotal ✓,
 75000+8250=83250 ✓ → **ACCEPT**, CSV row emitted.
-Raw model reply: `PENDING LIVE RUN`.
+Raw live (41.8s): merchant KOPI SENJA, items 38000/25000/12000, subtotal 75000, tax 8250, total 83250, QRIS, uncertain [] -> **ACCEPT** all checks pass.
 
 ## Case 2 — tricky: faded, rotated, printed total wrong (`examples/receipt-tricky.png`)
 
@@ -39,14 +30,14 @@ model, has to catch it. What we'd like improved: a calibrated per-field
 confidence from VisionPsy2 would let the verifier distinguish "model
 unsure" from "document inconsistent" without relying on self-reported
 `uncertain_fields`.
-Raw model reply: `PENDING LIVE RUN`.
+Raw live (35.4s): WARUNG BU TINI, items 45000+30000, subtotal 75000, tax read as '10%', total 85200, uncertain [' unclear'], item name misread 'Nasl Ayam' -> verifier flag subtotal+tax != total -> **REVIEW**. Exactly the intended catch.
 
 ## Case 3 — chart (`examples/chart-cups.png`) and label (`examples/label-milk.png`)
 
 Chart expected: Jan 320, Feb 410, Mar 385, Apr 520, May 610, Jun 575 →
 6 numeric points → **ACCEPT**. Label expected: expiry 2027-01-05 →
 verifier flags days-to-expiry (REVIEW inside 30 days; EXPIRED after).
-Raw model replies: `PENDING LIVE RUN`.
+Raw live chart (42.3s): Jan320 Feb410 Mar385 Apr520 May610 Jun575 exact -> **ACCEPT**. Label (27.3s): SUSU SEGAR SENJA expiry 2027-01-05, 1000ml, uncertain brand -> **REVIEW** expires in 11 days.
 
 ## Verifier evidence (executed)
 

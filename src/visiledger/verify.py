@@ -10,6 +10,18 @@ from datetime import date
 
 TOL = 0.02  # currency rounding tolerance (relative handled below)
 
+def _num(v):
+    """Coerce model numeric strings ('38,000', 'Rp 83250') to float, else None."""
+    if isinstance(v, (int, float)):
+        return float(v)
+    if isinstance(v, str):
+        s = re.sub(r"[^0-9.\-]", "", v.replace(",", ""))
+        try:
+            return float(s) if s not in ("", "-", ".") else None
+        except ValueError:
+            return None
+    return None
+
 def _close(a: float, b: float) -> bool:
     return abs(a - b) <= max(TOL, 0.005 * max(abs(a), abs(b)))
 
@@ -38,7 +50,7 @@ def verify_receipt(d: dict, today: date | None = None) -> dict:
     items = d.get("items") or []
     line_sum = 0.0
     for it in items:
-        qty, unit, amt = it.get("qty"), it.get("unit_price"), it.get("amount")
+        qty, unit, amt = _num(it.get("qty")), _num(it.get("unit_price")), _num(it.get("amount"))
         if None not in (qty, unit, amt):
             ok = _close(qty * unit, amt)
             checks.append({"check": f"line:{it.get('name','?')}", "ok": ok,
@@ -48,7 +60,7 @@ def verify_receipt(d: dict, today: date | None = None) -> dict:
         if amt is not None:
             line_sum += amt
 
-    subtotal, tax, discount, total = (d.get(k) for k in ("subtotal", "tax", "discount", "total"))
+    subtotal, tax, discount, total = (_num(d.get(k)) for k in ("subtotal", "tax", "discount", "total"))
     if items and subtotal is not None:
         ok = _close(line_sum, subtotal)
         checks.append({"check": "items_sum_vs_subtotal", "ok": ok,
@@ -97,7 +109,7 @@ def verify_chart(d: dict) -> dict:
     if not series:
         flags.append("no data series read")
     for s in series:
-        if not isinstance(s.get("value"), (int, float)):
+        if _num(s.get("value")) is None:
             flags.append(f"non-numeric value for {s.get('label')!r}")
     verdict = "REJECT" if not series else ("REVIEW" if flags else "ACCEPT")
     return {"verdict": verdict, "checks": [{"check": "series_count", "ok": bool(series),
